@@ -1,5 +1,7 @@
 # SecureAuth — Password Security and User Authentication System
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sbnandita/SecureAuth-C-Authentication-System)
+
 > **College C Programming Mini Project (Project 17)**  
 > A full-stack cybersecurity web application powered by a **native C11 REST API**, **Argon2id hashing (libsodium)**, **SQLite3 parameterized queries**, and a **React + Vite + Tailwind CSS** dashboard.
 
