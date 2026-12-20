@@ -169,6 +169,87 @@ npm run dev
 3. **Member 3 — Password Security Module**: `security.c`, strength scorer, 3-attempt lockout, `union AuthenticationMethod`, `PasswordAnalyzerPage.jsx`.
 4. **Member 4 — Reports, Database & Admin**: `reports.c`, `database.c`, `api.c`, `server.c`, `AdminDashboardPage.jsx`, CSV export, documentation.
 
+## Algorithms & Flowcharts
+
+Full details are also available in [docs/algorithm.md](docs/algorithm.md) and [docs/flowchart.md](docs/flowchart.md).
+
+### Overall Authentication Flow
+
+```mermaid
+flowchart TD
+    A["User Opens SecureAuth (React UI)"] --> B{"Has Account?"}
+    B -- No --> C["Registration Page"]
+    C --> D["POST /api/auth/register (C Backend)"]
+    D --> E{"Valid & Unique?"}
+    E -- No --> C
+    E -- Yes --> F["Hash with Argon2id & Save to SQLite"]
+    F --> G["Record REGISTER Event (DB + FILE *)"]
+    G --> H["Login Page"]
+
+    B -- Yes --> H
+    H --> I["POST /api/auth/login (C Backend)"]
+    I --> J{"Account Exists?"}
+    J -- No --> K["Generic 401 + Log Failed"]
+    J -- Yes --> L{"Is Account Locked?"}
+    L -- Yes --> M["HTTP 423 Account Locked"]
+    L -- No --> N{"Verify Argon2id Hash"}
+    N -- Fail --> O["Increment failed_attempts"]
+    O --> P{"Attempts >= 3?"}
+    P -- Yes --> Q["Lock Account + Revoke Sessions (423)"]
+    P -- No --> R["Return 401 + Remaining Attempts"]
+    N -- Pass --> S["Reset failed_attempts = 0"]
+    S --> T["Generate CSPRNG Token & Store SHA-256 Hash"]
+    T --> U["Set HttpOnly Session Cookie"]
+    U --> V{"Role == admin?"}
+    V -- Yes --> W["Admin Console (/admin)"]
+    V -- No --> X["User Dashboard (/dashboard)"]
+```
+
+### Role-Based Admin Authorization & Unlock Flow
+
+```mermaid
+flowchart LR
+    A["Client Request to /api/admin/*"] --> B["Extract Session Cookie / Bearer"]
+    B --> C{"Valid Active Session?"}
+    C -- No --> D["401 Unauthorized"]
+    C -- Yes --> E{"user.role == 'admin'?"}
+    E -- No --> F["403 Forbidden"]
+    E -- Yes --> G["Execute Admin Action (Unlock / Export CSV / Analytics)"]
+    G --> H["Record Audit Log (SQLite + FILE *)"]
+    H --> I["Return JSON / CSV Response"]
+```
+
+### Core Algorithms
+
+1. **User Registration (`registration.c`)**
+   - Validate and trim `full_name`, `username`, and `email`; verify length and format rules.
+   - Check username and email uniqueness via parameterized SQLite `SELECT` queries.
+   - Confirm `password == confirm_password` and enforce password policy (8–128 chars, upper, lower, digit, special).
+   - Hash password with **Argon2id** (`crypto_pwhash_str()`) using a random salt.
+   - Insert user into `users`, store initial hash in `password_history`, log `REGISTER / Successful`, and return HTTP `201`.
+
+2. **Authentication & 3-Attempt Lockout (`authentication.c`)**
+   - Reject empty credentials (`400`) and look up user by username or email.
+   - If not found, log failure and return generic `401`; if `is_locked == 1`, return `423 Locked`.
+   - Verify password with `crypto_pwhash_str_verify()`.
+   - On failure: increment `failed_attempts`; lock account and revoke sessions (`423`) at 3 attempts, otherwise return `401` with remaining attempts.
+   - On success: reset `failed_attempts = 0`, generate a 32-byte CSPRNG token (`randombytes_buf()`), store only its **SHA-256** hash in `sessions`, log success, and set an `HttpOnly; SameSite=Lax` cookie (`200`).
+
+3. **Password Strength Evaluation (`security.c`)**
+   - Scan characters to detect uppercase, lowercase, digit, and special characters.
+   - Score (max 100): `+25` (len ≥ 8), `+15` (len ≥ 12), `+10` (len ≥ 16), `+12` upper, `+12` lower, `+13` digit, `+13` special.
+   - Classify as Very Weak (`0–24`), Weak (`25–49`), Medium (`50–69`), Strong (`70–89`), or Very Strong (`90–100`).
+
+4. **Change Password & History (`authentication.c`)**
+   - Verify active session and current password; enforce policy and confirmation match.
+   - Reject reuse of current password or last 5 entries in `password_history`.
+   - Save new Argon2id hash, revoke all other active sessions, and log `PASSWORD_CHANGE`.
+
+5. **Login Reporting & CSV Export (`reports.c`)**
+   - Enforce `role == 'admin'` via `requireAdmin()`.
+   - Serialize audit records to CSV while escaping delimiters and neutralizing formula injection (`=`, `+`, `-`, `@`).
+   - Return `text/csv` attachment (`200`).
+
 ## Documentation & Submission Artifacts
 
 - [Algorithms](docs/algorithm.md)
