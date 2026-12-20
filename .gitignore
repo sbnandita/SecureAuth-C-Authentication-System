@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Compiled binaries & copied runtime DLL
+backend/secureauth_server
+backend/secureauth_server.exe
+backend/libsodium-26.dll
+*.o
+*.obj
+
+# Runtime databases & audit logs (contain user/session records)
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+backend/logs/*.log
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db

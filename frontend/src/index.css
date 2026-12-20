@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #050814;
+    color: #f1f5f9;
+  }
+
+  body {
+    background-color: #050814;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12), transparent 38%),
+      radial-gradient(circle at 85% 10%, rgba(139, 92, 246, 0.12), transparent 38%),
+      radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.08), transparent 45%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a0f1f;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #243055;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3b82f6;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-navy-850/80 backdrop-blur-xl border border-navy-700/80 rounded-2xl shadow-card;
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300 hover:border-cyber-blue/45 hover:shadow-glow;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyber-blue to-cyber-purple px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyber-blue/20 transition-all duration-200 hover:brightness-110 hover:shadow-glow focus:outline-none focus:ring-2 focus:ring-cyber-blue/50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-navy-600 bg-navy-800/80 px-5 py-2.5 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-cyber-blue/50 hover:bg-navy-700/80 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyber-blue/40 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-300 transition-all duration-200 hover:bg-rose-500/25 hover:text-rose-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-navy-700 bg-navy-900/90 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition-all duration-200 focus:border-cyber-blue focus:outline-none focus:ring-2 focus:ring-cyber-blue/25;
+  }
+
+  .cyber-grid {
+    background-image:
+      linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}
