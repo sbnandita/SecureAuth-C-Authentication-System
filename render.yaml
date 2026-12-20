@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: secureauth
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: SECUREAUTH_STATIC_DIR
+        value: /app/frontend/dist
+      - key: SECUREAUTH_ADMIN_NAME
+        value: System Administrator
+      - key: SECUREAUTH_ADMIN_USERNAME
+        sync: false
+      - key: SECUREAUTH_ADMIN_EMAIL
+        sync: false
+      - key: SECUREAUTH_ADMIN_PASSWORD
+        sync: false

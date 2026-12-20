@@ -29,6 +29,7 @@ int  g_remember_session_timeout_seconds = 604800; /* 7 days */
 char g_db_path[256]                    = "data/secureauth.db";
 char g_log_file_path[256]              = "logs/login_activity.log";
 char g_allowed_origin[256]             = "http://localhost:5173";
+char g_static_dir[256]                 = "../frontend/dist";
 
 int securityInit(void) {
     if (sodium_init() < 0) {

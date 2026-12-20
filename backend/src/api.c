@@ -868,6 +868,29 @@ void apiHandleHttpMessage(void *mg_conn, void *mg_http_msg) {
         handleAdminExportReport(c, hm);
     } else if (mg_match(hm->uri, mg_str("/api/*"), NULL)) {
         sendErrorJson(c, hm, 404, "API endpoint not found.", -1);
+    } else if (isHttpMethod(hm, "GET") || isHttpMethod(hm, "HEAD")) {
+        char index_path[300];
+        struct mg_http_serve_opts opts;
+        int has_dot = 0;
+
+        memset(&opts, 0, sizeof(opts));
+        opts.root_dir = g_static_dir;
+        opts.extra_headers = "X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n";
+
+        snprintf(index_path, sizeof(index_path), "%s/index.html", g_static_dir);
+
+        /* Serve SPA index.html (HTTP 200) for client-side React Router routes */
+        for (size_t i = 0; i < hm->uri.len; i++) {
+            if (hm->uri.buf[i] == '.') {
+                has_dot = 1;
+                break;
+            }
+        }
+        if (!has_dot) {
+            mg_http_serve_file(c, hm, index_path, &opts);
+        } else {
+            mg_http_serve_dir(c, hm, &opts);
+        }
     } else {
         sendErrorJson(c, hm, 404, "Not found.", -1);
     }

@@ -62,6 +62,7 @@ extern int  g_remember_session_timeout_seconds;
 extern char g_db_path[256];
 extern char g_log_file_path[256];
 extern char g_allowed_origin[256];
+extern char g_static_dir[256];
 
 /* ==========================================================================
  * MANDATORY STRUCTURES

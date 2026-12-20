@@ -69,7 +69,14 @@ int main(int argc, char **argv) {
     const char *env_origin = getenv("SECUREAUTH_ALLOWED_ORIGIN");
     const char *env_db = getenv("SECUREAUTH_DB_PATH");
     const char *env_log = getenv("SECUREAUTH_LOG_PATH");
+    const char *env_static = getenv("SECUREAUTH_STATIC_DIR");
+    const char *env_port = getenv("PORT");
     char listen_url[64];
+
+    if (env_port && env_port[0]) {
+        int parsed = atoi(env_port);
+        if (parsed >= 1 && parsed <= 65535) port = parsed;
+    }
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--init-admin") == 0) {
@@ -94,6 +101,27 @@ int main(int argc, char **argv) {
     if (env_log && env_log[0]) {
         strncpy(g_log_file_path, env_log, sizeof(g_log_file_path) - 1);
         g_log_file_path[sizeof(g_log_file_path) - 1] = '\0';
+    }
+    if (env_static && env_static[0]) {
+        strncpy(g_static_dir, env_static, sizeof(g_static_dir) - 1);
+        g_static_dir[sizeof(g_static_dir) - 1] = '\0';
+    }
+
+    /* Resolve relative static directory (e.g. ../frontend/dist) to an absolute
+     * path so Mongoose mg_http_serve_dir() never rejects ".." as traversal. */
+    {
+        char resolved[256];
+#ifdef _WIN32
+        if (_fullpath(resolved, g_static_dir, sizeof(resolved)) != NULL) {
+            strncpy(g_static_dir, resolved, sizeof(g_static_dir) - 1);
+            g_static_dir[sizeof(g_static_dir) - 1] = '\0';
+        }
+#else
+        if (realpath(g_static_dir, resolved) != NULL) {
+            strncpy(g_static_dir, resolved, sizeof(g_static_dir) - 1);
+            g_static_dir[sizeof(g_static_dir) - 1] = '\0';
+        }
+#endif
     }
 
     MKDIR_DIR("data");
