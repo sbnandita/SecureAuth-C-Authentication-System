@@ -4,7 +4,7 @@
 # ==============================================================================
 
 CC       := gcc
-CFLAGS   := -Wall -Wextra -std=c11 -O2 -Iinclude \
+CFLAGS   := -Wall -Wextra -std=gnu11 -O2 -Iinclude \
             -Ithird_party/mongoose -Ithird_party/cjson -Ithird_party/sqlite \
             -DMG_ENABLE_LINES=0 -DSQLITE_THREADSAFE=1
 
@@ -29,7 +29,7 @@ ifeq ($(OS),Windows_NT)
   RM       := del /Q
 else
   TARGET   := secureauth_server
-  LDFLAGS  := -lsodium -lpthread -ldl
+  LDFLAGS  := -lsodium -lpthread -ldl -lm
   POST_BUILD := @true
   RM       := rm -f
 endif

@@ -19,13 +19,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/backend
 COPY backend/ ./
-RUN gcc -Wall -Wextra -std=c11 -O2 \
+RUN gcc -Wall -Wextra -std=gnu11 -O2 \
     -Iinclude -Ithird_party/mongoose -Ithird_party/cjson -Ithird_party/sqlite \
     -DMG_ENABLE_LINES=0 -DSQLITE_THREADSAFE=1 \
     src/main.c src/server.c src/registration.c src/authentication.c \
     src/security.c src/reports.c src/database.c src/api.c \
     third_party/mongoose/mongoose.c third_party/cjson/cJSON.c third_party/sqlite/sqlite3.c \
-    -o secureauth_server -lsodium -lpthread -ldl
+    -o secureauth_server -lsodium -lpthread -ldl -lm
 
 # Stage 3: Minimal runtime image
 FROM debian:bookworm-slim

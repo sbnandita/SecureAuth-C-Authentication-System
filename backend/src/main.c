@@ -1,3 +1,6 @@
+#ifndef _WIN32
+#define _XOPEN_SOURCE 700
+#endif
 #include "project.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -110,16 +113,18 @@ int main(int argc, char **argv) {
     /* Resolve relative static directory (e.g. ../frontend/dist) to an absolute
      * path so Mongoose mg_http_serve_dir() never rejects ".." as traversal. */
     {
-        char resolved[256];
 #ifdef _WIN32
+        char resolved[256];
         if (_fullpath(resolved, g_static_dir, sizeof(resolved)) != NULL) {
             strncpy(g_static_dir, resolved, sizeof(g_static_dir) - 1);
             g_static_dir[sizeof(g_static_dir) - 1] = '\0';
         }
 #else
-        if (realpath(g_static_dir, resolved) != NULL) {
+        char *resolved = realpath(g_static_dir, NULL);
+        if (resolved != NULL) {
             strncpy(g_static_dir, resolved, sizeof(g_static_dir) - 1);
             g_static_dir[sizeof(g_static_dir) - 1] = '\0';
+            free(resolved);
         }
 #endif
     }
