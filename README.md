@@ -179,4 +179,7 @@ npm run dev
 
 ## Screenshots
 
-*(Add screenshots after running locally: Landing Page, Registration, Login Lockout Alert, User Dashboard, Password Analyzer, Login History, and Admin Console.)*
+### Login Page
+![SecureAuth Login Page](docs/screenshots/login-page.jpg)
+
+*(Add more screenshots after running locally: Landing Page, Registration, Login Lockout Alert, User Dashboard, Password Analyzer, Login History, and Admin Console.)*
